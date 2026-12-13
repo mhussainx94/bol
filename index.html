@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bol: Urdu communication board</title>
+<meta name="description" content="Bol is a free Urdu communication board for people who cannot speak or use their hands. Choose phrases by touch, a switch, or a face gesture such as raising the eyebrows, and Bol speaks them aloud.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#171A33">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+
+<header class="top">
+  <div class="brand"><span class="name">Bol</span><span class="ur" lang="ur">بول</span></div>
+  <p class="hint" id="hint">Tap a card. Or, with face control on, raise your eyebrows to move and open your mouth to choose.</p>
+  <div class="top-actions">
+    <button id="b-cam" class="btn-top" type="button" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <span id="b-cam-label">Start face control</span>
+    </button>
+    <button id="b-scan" class="btn-top" type="button" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span id="b-scan-label">Scanning off</span>
+    </button>
+    <button id="b-yesno" class="btn-top" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5l3 3 5.5-7M14 8.5l7 7M21 8.5l-7 7"/></svg>
+      <span>Yes / No</span>
+    </button>
+    <button id="b-set" class="btn-top" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <main id="board" class="board" tabindex="-1" aria-label="Communication board">
+    <div id="msg" class="msg" role="status" aria-live="polite" dir="rtl"></div>
+
+    <div id="tools" class="tools">
+      <button id="t-help" class="tool help" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+        <span class="t"><span class="ur" lang="ur">مدد</span><span class="en">Call for help</span></span>
+      </button>
+      <button id="t-speak" class="tool speak" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <span class="t"><span class="ur" lang="ur">بولیں</span><span class="en">Speak</span></span>
+      </button>
+      <button id="t-del" class="tool" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12 9l6 6M18 9l-6 6"/></svg>
+        <span class="t"><span class="ur" lang="ur">مٹائیں</span><span class="en">Delete last</span></span>
+      </button>
+      <button id="t-clear" class="tool" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        <span class="t"><span class="ur" lang="ur">صاف کریں</span><span class="en">Clear</span></span>
+      </button>
+    </div>
+
+    <nav id="cats" class="cats" aria-label="Categories"></nav>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <aside class="side" aria-label="Face control">
+    <h2>Face control</h2>
+    <div class="cam">
+      <video id="vid" playsinline muted></video>
+      <p id="camtxt">Face control is off. Video never leaves this device.</p>
+      <span id="facepill" class="pill" hidden>Face found</span>
+    </div>
+    <div class="meter" id="m1">
+      <div class="mrow"><span id="m1-name">Raise eyebrows</span><span id="m1-val">0.00</span></div>
+      <div class="track"><div class="fill" id="m1-fill"></div><div class="thr" id="m1-thr"></div></div>
+    </div>
+    <div class="meter" id="m2" hidden>
+      <div class="mrow"><span id="m2-name">Open mouth</span><span id="m2-val">0.00</span></div>
+      <div class="track"><div class="fill" id="m2-fill"></div><div class="thr" id="m2-thr"></div></div>
+    </div>
+    <p class="small">When a bar passes its line and you hold for a moment, Bol counts it as a press. Sit facing the camera, with light on your face.</p>
+    <button id="b-cal" class="btn" type="button">Calibrate my face</button>
+    <div class="privacy">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <p><strong>Private by design.</strong> The face model runs in this browser. No camera frames leave the device, and your phrase history stays on it.</p>
+    </div>
+    <p class="small" id="vnote"></p>
+  </aside>
+</div>
+
+<section id="yesno" class="yesno" hidden aria-labelledby="yn-title">
+  <div class="yn-top">
+    <h2 id="yn-title"><span class="ur" lang="ur">ہاں یا نہیں</span><span>Yes or no</span></h2>
+    <p class="yn-hint" id="yn-hint">Raise your eyebrows for yes. Open your mouth for no.</p>
+    <button id="yn-close" class="btn" type="button">Back to the board</button>
+  </div>
+  <div class="yn-panels">
+    <button id="yn-yes" class="yn yes" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      <span class="ur" lang="ur">ہاں</span><span class="en">Yes</span><span class="how" id="yn-yes-how">Raise eyebrows</span>
+    </button>
+    <button id="yn-no" class="yn no" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span class="ur" lang="ur">نہیں</span><span class="en">No</span><span class="how" id="yn-no-how">Open mouth</span>
+    </button>
+  </div>
+  <div class="yn-foot">
+    <span id="yn-pending" class="yn-pending" role="status" hidden></span>
+    <ol id="yn-log" class="yn-log" aria-label="Last answers"></ol>
+  </div>
+</section>
+
+<div class="ov" id="settings" role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <div class="panel">
+    <h2 id="s-title">Settings</h2>
+    <h3>Face control</h3>
+    <div class="row"><label for="s-mode">How gestures work</label><select id="s-mode"><option value="step">First gesture moves, second gesture chooses</option><option value="auto">Highlight moves by itself, one gesture chooses</option></select></div>
+    <div class="row"><label for="s-gesture">First gesture</label><select id="s-gesture"></select></div>
+    <div class="row"><label for="s-thr1">Sensitivity <output id="o-thr1" for="s-thr1"></output></label><input id="s-thr1" type="range" min="0.05" max="0.95" step="0.01"></div>
+    <div class="row"><label for="s-hold1">Hold time <output id="o-hold1" for="s-hold1"></output></label><input id="s-hold1" type="range" min="100" max="1500" step="50"></div>
+    <div class="row"><label for="s-second">Second gesture <output>Chooses the highlighted option, and answers no</output></label><select id="s-second"></select></div>
+    <div class="row" id="r-thr2"><label for="s-thr2">Second sensitivity <output id="o-thr2" for="s-thr2"></output></label><input id="s-thr2" type="range" min="0.05" max="0.95" step="0.01"></div>
+    <div class="row" id="r-hold2"><label for="s-hold2">Second hold time <output id="o-hold2" for="s-hold2"></output></label><input id="s-hold2" type="range" min="100" max="1500" step="50"></div>
+    <h3>Scanning and speech</h3>
+    <div class="row"><label for="s-scan">Scan speed <output id="o-scan" for="s-scan"></output></label><input id="s-scan" type="range" min="600" max="4000" step="100"></div>
+    <div class="row"><label for="s-voice">Voice</label><select id="s-voice"></select></div>
+    <div class="row"><label for="s-label">Second label on cards</label><select id="s-label"><option value="roman">Roman Urdu</option><option value="english">English</option></select></div>
+    <h3>Look</h3>
+    <div class="row"><label for="s-theme">Colours</label><select id="s-theme"><option value="auto">Match this device</option><option value="light">Light</option><option value="night">Night</option></select></div>
+    <div class="row"><span class="lbl">Options</span><div>
+      <label class="chk"><input id="s-speak" type="checkbox"> Speak each card when chosen</label>
+      <label class="chk"><input id="s-sound" type="checkbox"> Sounds while scanning</label>
+      <label class="chk"><input id="s-big" type="checkbox"> Larger cards</label>
+    </div></div>
+    <div class="pb">
+      <button id="s-cal" class="btn primary" type="button">Calibrate gestures</button>
+      <button id="s-test" class="btn" type="button">Test voice</button>
+      <button id="s-reset" class="btn" type="button">Reset settings</button>
+      <button id="s-forget" class="btn" type="button">Clear phrase history</button>
+      <button id="s-close" class="btn" type="button">Close</button>
+    </div>
+    <p class="small" id="s-note" role="status"></p>
+  </div>
+</div>
+
+<div class="ov" id="calib" role="dialog" aria-modal="true" aria-labelledby="c-big">
+  <div class="panel" aria-live="assertive">
+    <p id="c-step">Step 1</p>
+    <p class="c-big" id="c-big">Relax your face</p>
+    <p class="ur" lang="ur" id="c-ur">چہرہ نارمل رکھیں</p>
+    <p id="c-sub"></p>
+    <button id="c-cancel" class="btn" type="button">Cancel</button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+/* Bol colour system.
+   Light is the default. Night applies when <html data-theme="night">.
+   Text pairs pass WCAG AA (4.5:1); borders, focus rings and meters pass 3:1.
+   Ratios for every pair are listed in docs/DESIGN.md. Change colours here only. */
+
+:root {
+  color-scheme: light;
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ur: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+
+  --bg: #FFFFFF;
+  --surface: #F4F5F8;
+  --ink: #171A33;
+  --mute: #4B5270;
+  --rule: #6B7090;
+  --soft-rule: #DADDE8;
+  --top: #171A33;
+  --top-ink: #FFFFFF;
+  --top-mute: #C9CDE8;
+  --help: #C42B1C;
+  --on-help: #FFFFFF;
+  --action: #171A33;
+  --on-action: #FFFFFF;
+  --ring: #171A33;
+  --ring-gap: #FFFFFF;
+  --active-ink: #FFFFFF;
+  --ok: #1D8049;
+  --on-ok: #FFFFFF;
+  --ok-deep: #0B5A31;
+  --ok-tint: #E2F5EA;
+  --track: #E6E8F0;
+  --icon-bg: #FFFFFF;
+  --cam-bg: #0E1020;
+  --cam-ink: #C9CDE8;
+
+  /* Category colours: tint = card, line = border, deep = small text, active = selected tab */
+  --needs-tint: #FFF0E0;  --needs-line: #C2570A;  --needs-deep: #8A3A00;  --needs-active: #8A3A00;
+  --pain-tint: #F1EBFF;   --pain-line: #7048C9;   --pain-deep: #4A2A96;   --pain-active: #4A2A96;
+  --feel-tint: #E7F0FF;   --feel-line: #2A65CF;   --feel-deep: #17469E;   --feel-active: #17469E;
+  --people-tint: #FFF5C7; --people-line: #9C7A00; --people-deep: #5A4500; --people-active: #5A4500;
+  --quick-tint: #E2F5EA;  --quick-line: #1D8049;  --quick-deep: #0B5A31;  --quick-active: #0B5A31;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #0E1020;
+  --surface: #181B30;
+  --ink: #ECEEF8;
+  --mute: #A9AECB;
+  --rule: #6B7090;
+  --soft-rule: #2B2F4A;
+  --top: #181B30;
+  --top-ink: #ECEEF8;
+  --top-mute: #A9AECB;
+  --help: #D2372F;
+  --on-help: #FFFFFF;
+  --action: #ECEEF8;
+  --on-action: #0E1020;
+  --ring: #FFFFFF;
+  --ring-gap: #0E1020;
+  --active-ink: #0E1020;
+  --ok: #5CCB8C;
+  --on-ok: #0E1020;
+  --ok-deep: #A6E3C0;
+  --ok-tint: #123524;
+  --track: #2B2F4A;
+  --icon-bg: #0E1020;
+  --cam-bg: #181B30;
+
+  --needs-tint: #3A2410;  --needs-line: #F0954A;  --needs-deep: #FFC896;  --needs-active: #F0954A;
+  --pain-tint: #2A1F4A;   --pain-line: #A58BFF;   --pain-deep: #CDBEFF;   --pain-active: #A58BFF;
+  --feel-tint: #16284A;   --feel-line: #7FA8FF;   --feel-deep: #B8CCFF;   --feel-active: #7FA8FF;
+  --people-tint: #3A3210; --people-line: #E6C44A; --people-deep: #F2DC8A; --people-active: #E6C44A;
+  --quick-tint: #123524;  --quick-line: #5CCB8C;  --quick-deep: #A6E3C0;  --quick-active: #5CCB8C;
+}
