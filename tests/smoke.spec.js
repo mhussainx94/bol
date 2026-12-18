@@ -217,3 +217,48 @@ test('field data: rest noise, mouth lifting brows, and calibration', async ({ pa
   expect(r.d).toBeGreaterThanOrEqual(0.38);
   expect(r.small).toBeNull();
 });
+
+// Step mode helper: turn on, then press Space until the ring is on the element matching sel.
+async function stepTo(page, sel) {
+  await page.goto('/');
+  await page.locator('#board').focus();
+  await page.keyboard.press('Space');
+  for (let i = 0; i < 80 && !(await page.locator(`${sel}.si`).count()); i++) await page.keyboard.press('Space');
+  await expect(page.locator(`${sel}.si`)).toHaveCount(1);
+}
+
+test('step mode: choosing the open tab keeps the page and wraps to card 1', async ({ page }) => {
+  await stepTo(page, '.tab[data-cat="most"]');
+  await expect(page.locator('.tab[data-cat="most"] .here')).toBeVisible();
+  const ids = () => page.locator('#grid .card').evaluateAll((cs) => cs.map((c) => c.dataset.id));
+  const before = await ids();
+  const node = await page.evaluate(() => { window.__first = document.querySelector('#grid .card'); return true; });
+  await page.keyboard.press('Enter');
+  expect(await ids()).toEqual(before);
+  expect(await page.evaluate(() => window.__first === document.querySelector('#grid .card'))).toBe(node); // not re-rendered
+  await expect(page.locator('.si')).toHaveAttribute('data-id', before[0]);
+  await expect(page.locator('#msg .chip')).toHaveCount(0);
+  await expect(page.locator('#hint')).toHaveText('Back to the first card');
+});
+
+test('step mode: a double eyebrow raise moves back one step', async ({ page }) => {
+  await stepTo(page, '#grid .card:nth-child(3)');
+  const brows = (t0) => page.evaluate((t0) => {
+    const s = (brows) => ({ brows, mouth: 0, blink: 0 });
+    const f = window.bol.face;
+    f.detect(s(0.6), t0); f.detect(s(0.6), t0 + 250); f.detect(s(0), t0 + 300);
+  }, t0);
+  await brows(200000);
+  await page.waitForTimeout(400);
+  await brows(200400);
+  await page.waitForTimeout(500);
+  const second = await page.locator('#grid .card').nth(1).getAttribute('data-id');
+  await expect(page.locator('.si')).toHaveAttribute('data-id', second);
+});
+
+test('step mode: Shift+Space moves back one step', async ({ page }) => {
+  await stepTo(page, '#grid .card:nth-child(3)');
+  await page.keyboard.press('Shift+Space');
+  const second = await page.locator('#grid .card').nth(1).getAttribute('data-id');
+  await expect(page.locator('.si')).toHaveAttribute('data-id', second);
+});

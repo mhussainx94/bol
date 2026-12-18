@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 
 applyTheme();
 board.init();
+board.onNote(showNote);
 ui.init({
   onOpen: () => scanner.pause(),
   onClose: () => { if (!yesno.isOpen()) scanner.resume(); },
@@ -66,6 +67,9 @@ function switch2() {
 
 const NEXT_DELAY_MS = 250;
 let pendingNext = 0;
+const DOUBLE_MS = 700;   // two raises this close = one step back
+let lastMove = -Infinity;
+let moved = false;
 const CHOOSE_GAP_MS = 1200;
 let lastChoose = -Infinity;
 
@@ -84,8 +88,19 @@ function routeGesture(g) {
     // Opening the mouth can lift the brows first: wait briefly before moving,
     // and if "choose" arrives in that window, drop the move and choose this card.
     if (g === S.gesture) {
+      const now = performance.now();
+      if (now - lastMove < DOUBLE_MS) {
+        // Second raise: a double raise means "back". Undo the first move if it already happened.
+        lastMove = -Infinity;
+        if (pendingNext) { clearTimeout(pendingNext); pendingNext = 0; }
+        else if (moved) scanner.prev();
+        scanner.prev();
+        return;
+      }
+      lastMove = now;
+      moved = false;
       clearTimeout(pendingNext);
-      pendingNext = setTimeout(() => { pendingNext = 0; if (!ui.isBusy() && !yesno.isOpen()) switch1(); }, NEXT_DELAY_MS);
+      pendingNext = setTimeout(() => { pendingNext = 0; if (!ui.isBusy() && !yesno.isOpen()) { switch1(); moved = true; } }, NEXT_DELAY_MS);
     } else {
       clearTimeout(pendingNext);
       pendingNext = 0;
@@ -115,7 +130,8 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.target.closest && e.target.closest('input, select, textarea')) return;
-  if (e.key === ' ') { e.preventDefault(); switch1(); }
+  if (e.key === ' ' && e.shiftKey && stepMode()) { e.preventDefault(); scanner.prev(); }
+  else if (e.key === ' ') { e.preventDefault(); switch1(); }
   else if (e.key === 'Enter' && (scanner.isOn() || stepMode())) { e.preventDefault(); switch2(); }
 });
 
@@ -182,6 +198,14 @@ function setMeter(n, v) {
   $(`m${n}-val`).textContent = v.toFixed(2);
 }
 
+// A short message in the hint area (read out by screen readers), then the usual hint.
+let noteTimer = 0;
+function showNote(text) {
+  clearTimeout(noteTimer);
+  $('hint').textContent = text;
+  noteTimer = setTimeout(refreshAll, 2500);
+}
+
 /* ---------- refresh after settings change ---------- */
 
 function refreshAll() {
@@ -195,6 +219,9 @@ function refreshAll() {
     $('m2-name').textContent = `${GESTURES[S.second].en}: ${step ? 'choose' : 'go back'}`;
     $('m2-thr').style.left = `${S.thr[S.second] * 100}%`;
   }
+  document.body.classList.toggle('step', step);
+  $('m-note').hidden = !step;
+  $('m-note').textContent = `${S.gesture === 'brows' ? 'Eyebrows' : GESTURES[S.gesture].en} twice = back`;
   $('hint').textContent = step
     ? `Tap a card. Or ${GESTURES[S.gesture].how} to move and ${GESTURES[S.second].how} to choose (keyboard: Space and Enter).`
     : `Tap a card, or press Space to scan. With face control on, ${GESTURES[S.gesture].how} to choose.`;

@@ -159,3 +159,8 @@ body.alarm::after { content: ""; position: fixed; inset: 0; pointer-events: none
 
 /* Brief flash on the card just chosen in step mode. */
 .card.chosen { background: var(--ok-tint); border-color: var(--ok); color: var(--ok-deep); }
+
+/* Step mode: mark the open tab so it is not chosen by mistake. */
+.tab .here { display: none; }
+body.step .tab .here { display: block; font-size: 12px; line-height: 1.2; padding-bottom: 4px; color: var(--active-ink); }
+body.step .tab .here::before { content: "● "; }

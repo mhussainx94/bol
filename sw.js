@@ -2,7 +2,7 @@
 // Bol keeps working without internet: app files, fonts and the face model are cached.
 // Own files: network first, so updates show at once. Library and model files: cache first.
 
-const VERSION = 'bol-v5';
+const VERSION = 'bol-v6';
 const SHELL = [
   './',
   './index.html',

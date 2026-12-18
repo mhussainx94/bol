@@ -65,6 +65,17 @@ export function press() {
   activate(row[st.i]);
 }
 
+// Step mode: move the highlight one place back (wraps to the last option).
+export function prev() {
+  if (!st.on) { setOn(true); return; }
+  if (st.paused || cfg.auto()) return;
+  const F = cfg.flat();
+  if (!F.length) return;
+  st.idx = (st.idx - 1 + F.length) % F.length;
+  cfg.tick();
+  highlight();
+}
+
 // Step mode, switch 1: move the highlight one place. Past the last item of a row,
 // it goes back to choosing rows, on the next row.
 export function next() {

@@ -20,7 +20,7 @@
 
 <header class="top">
   <div class="brand"><span class="name">Bol</span><span class="ur" lang="ur">بول</span></div>
-  <p class="hint" id="hint">Tap a card. Or, with face control on, raise your eyebrows to move and open your mouth to choose.</p>
+  <p class="hint" id="hint" aria-live="polite">Tap a card. Or, with face control on, raise your eyebrows to move and open your mouth to choose.</p>
   <div class="top-actions">
     <button id="b-cam" class="btn-top" type="button" aria-pressed="false">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
@@ -83,6 +83,7 @@
       <div class="mrow"><span id="m2-name">Open mouth</span><span id="m2-val">0.00</span></div>
       <div class="track"><div class="fill" id="m2-fill"></div><div class="thr" id="m2-thr"></div></div>
     </div>
+    <p class="small" id="m-note" hidden>Eyebrows twice = back</p>
     <p class="small">When a bar passes its line and you hold for a moment, Bol counts it as a press. Sit facing the camera, with light on your face.</p>
     <button id="b-cal" class="btn" type="button">Calibrate my face</button>
     <div class="privacy">

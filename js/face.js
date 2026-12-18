@@ -18,6 +18,7 @@ let running = false;
 let raf = 0;
 let lastT = -1;
 let lastFire = 0;
+let lastName = '';
 let sampler = null;
 let aborted = false;
 let smooth = { brows: 0, mouth: 0, blink: 0 };
@@ -130,6 +131,8 @@ function loop() {
 // A gesture "fires" when its score stays above its threshold for its hold time.
 // With a priority gesture (step mode: "choose"), other gestures can't fire while it
 // is half-raised, and it ignores the shared cooldown and is never disarmed by them.
+// The cooldown only separates different gestures: the same one repeats after re-arming
+// (needed for a double eyebrow raise).
 export function detect(scores, now = performance.now()) {
   const { active, thr, hold, priority = null } = getConfig();
   const pr = priority && active.includes(priority) ? priority : null;
@@ -139,8 +142,9 @@ export function detect(scores, now = performance.now()) {
     if (scores[n] >= thr[n]) {
       if (!s.above) s.above = now;
       const blocked = pr && !isPr && scores[pr] >= thr[pr] * 0.5;
-      if (s.armed && !blocked && now - s.above >= hold[n] && (isPr || now - lastFire > COOLDOWN_MS)) {
+      if (s.armed && !blocked && now - s.above >= hold[n] && (isPr || n === lastName || now - lastFire > COOLDOWN_MS)) {
         lastFire = now;
+        lastName = n;
         // Disarm every gesture that is currently raised, so one movement
         // (for example a wide mouth that also lifts the brows) gives one press.
         for (const other of active) {

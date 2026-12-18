@@ -16,6 +16,9 @@ const MOST_COUNT = 8;
 let current = 'most';
 let mostIds = [];
 let message = [];
+let note = () => {};
+
+export function onNote(fn) { note = fn; }
 
 export function init() {
   mostIds = usage.top(MOST_COUNT, MOST_USED_DEFAULT);
@@ -24,7 +27,10 @@ export function init() {
   renderMessage();
   $('cats').addEventListener('click', (e) => {
     const b = e.target.closest('.tab');
-    if (b) showCategory(b.dataset.cat);
+    if (!b) return;
+    // The open tab again: keep the page as it is; the scanner wraps to its first card.
+    if (b.dataset.cat === current) note('Back to the first card');
+    else showCategory(b.dataset.cat);
   });
   $('grid').addEventListener('click', (e) => {
     const b = e.target.closest('.card');
@@ -60,7 +66,7 @@ function itemsFor(id) {
 export function renderTabs() {
   $('cats').innerHTML = TABS.map((t) => `
     <button type="button" class="tab cat-${t.id}" data-cat="${t.id}" aria-pressed="${t.id === current}">
-      <span class="ur" lang="ur">${esc(t.ur)}</span><span class="en">${esc(t.en)}</span>
+      <span class="ur" lang="ur">${esc(t.ur)}</span><span class="en">${esc(t.en)}</span>${t.id === current ? '<span class="here">You are here</span>' : ''}
     </button>`).join('');
 }
 
