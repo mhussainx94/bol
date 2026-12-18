@@ -9,7 +9,7 @@ export const GESTURES = {
 export const DEFAULTS = Object.freeze({
   gesture: 'brows',
   second: 'mouth',
-  thr: { brows: 0.35, mouth: 0.3, blink: 0.6 },
+  thr: { brows: 0.4, mouth: 0.3, blink: 0.6 },
   hold: { brows: 200, mouth: 200, blink: 600 },
   mode: 'step',
   scanMs: 1500,
@@ -43,6 +43,8 @@ function load() {
   }
   // Settings saved before v2 used automatic colours; the approved design opens in light.
   try { if ((JSON.parse(localStorage.getItem(KEY) || '{}') || {}).v !== 2) { s.theme = 'light'; s.v = 2; } } catch (e) { /* defaults */ }
+  // Brows below 0.30 sits inside resting noise and moves by itself: reset it.
+  if (s.thr.brows < 0.3) s.thr.brows = DEFAULTS.thr.brows;
   if (!GESTURES[s.gesture]) s.gesture = DEFAULTS.gesture;
   if (s.second !== 'none' && (!GESTURES[s.second] || s.second === s.gesture)) s.second = 'none';
   return s;

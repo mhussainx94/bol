@@ -164,3 +164,39 @@ test('step mode: one option at a time, eyebrows move, mouth chooses, nothing mov
   await expect(page.locator('#msg .chip')).toHaveCount(1);
   await expect(page.locator('.si')).toHaveAttribute('data-id', first);  // back to the first card
 });
+
+test('field data: rest noise, mouth lifting brows, and calibration', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(async () => {
+    const face = await import('./js/face.js');
+    const cfg = { active: ['brows', 'mouth'], thr: { brows: 0.4, mouth: 0.3 }, hold: { brows: 200, mouth: 200 }, priority: 'mouth' };
+    face.configure(() => cfg);
+    let hits = [];
+    face.on('gesture', (g) => hits.push(g));
+    const s = (brows, mouth) => ({ brows, mouth, blink: 0 });
+    const out = {};
+    // (a) resting brows noise 0.19–0.30 for 3 s
+    let t = 20000;
+    for (let i = 0; i < 100; i++) face.detect(s(0.19 + ((i * 7) % 12) / 100, 0.02), (t += 30));
+    out.a = hits; hits = [];
+    // (b) brows 0.25 while the mouth opens to 0.45 (brows briefly 0.42 on the way)
+    t = 30000;
+    for (const m of [0.05, 0.1, 0.2, 0.3, 0.38, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45])
+      face.detect(s(m >= 0.2 && m <= 0.3 ? 0.42 : 0.25, m), (t += 40));
+    for (let i = 0; i < 10; i++) face.detect(s(0.2, 0.02), (t += 40));
+    out.b = hits; hits = [];
+    // (c) brows alone 0.55 held 300 ms
+    t = 40000;
+    for (let i = 0; i <= 10; i++) face.detect(s(0.55, 0.02), (t += 30));
+    out.c = hits;
+    // (d) calibration math
+    out.d = face.thresholdFrom(0.24, 0.30, 0.58);
+    out.small = face.thresholdFrom(0.24, 0.30, 0.35);
+    return out;
+  });
+  expect(r.a).toEqual([]);
+  expect(r.b).toEqual(['mouth']);
+  expect(r.c).toEqual(['brows']);
+  expect(r.d).toBeGreaterThanOrEqual(0.38);
+  expect(r.small).toBeNull();
+});

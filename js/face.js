@@ -128,17 +128,25 @@ function loop() {
 }
 
 // A gesture "fires" when its score stays above its threshold for its hold time.
+// With a priority gesture (step mode: "choose"), other gestures can't fire while it
+// is half-raised, and it ignores the shared cooldown and is never disarmed by them.
 export function detect(scores, now = performance.now()) {
-  const { active, thr, hold } = getConfig();
+  const { active, thr, hold, priority = null } = getConfig();
+  const pr = priority && active.includes(priority) ? priority : null;
   for (const n of active) {
     const s = state[n];
+    const isPr = n === pr;
     if (scores[n] >= thr[n]) {
       if (!s.above) s.above = now;
-      if (s.armed && now - s.above >= hold[n] && now - lastFire > COOLDOWN_MS) {
+      const blocked = pr && !isPr && scores[pr] >= thr[pr] * 0.5;
+      if (s.armed && !blocked && now - s.above >= hold[n] && (isPr || now - lastFire > COOLDOWN_MS)) {
         lastFire = now;
         // Disarm every gesture that is currently raised, so one movement
         // (for example a wide mouth that also lifts the brows) gives one press.
-        for (const other of active) if (scores[other] >= thr[other] * REARM) state[other].armed = false;
+        for (const other of active) {
+          if (other === pr && !isPr) continue;
+          if (scores[other] >= thr[other] * REARM) state[other].armed = false;
+        }
         cb.gesture(n);
       }
     } else {
@@ -179,8 +187,16 @@ const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length 
 
 export function cancelCalibration() { aborted = true; }
 
+// Threshold from calibration: well above resting noise, and past halfway to the gesture.
+// Returns null when the gesture barely rises above rest (keep the old threshold).
+export function thresholdFrom(restMean, restP95, gestureP90) {
+  if (gestureP90 - restP95 < 0.1) return null;
+  const t = Math.max(restP95 + 0.08, restMean + 0.55 * (gestureP90 - restMean));
+  return Math.ceil(t * 100) / 100;
+}
+
 // Measures the person's resting face, then each gesture, and sets each
-// threshold halfway between rest and the gesture. Returns null if cancelled.
+// threshold from thresholdFrom(). Returns null if cancelled.
 export async function calibrate(gestures, ui) {
   aborted = false;
   const total = gestures.length + 1;
@@ -195,11 +211,10 @@ export async function calibrate(gestures, ui) {
     if (!(await wait(1500))) return null;
     const peak = await collect(2500, (count) => ui({ phase: 'do', g, step: k + 2, total, count }));
     if (!peak) return null;
-    const rest = mean(base[g]);
-    const top = pct(peak[g], 0.9);
+    const thr = thresholdFrom(mean(base[g]), pct(base[g], 0.95), pct(peak[g], 0.9));
     if (base[g].length < 5 || peak[g].length < 5) out[g] = { ok: false, reason: 'face' };
-    else if (top - rest < 0.08) out[g] = { ok: false, reason: 'small' };
-    else out[g] = { ok: true, thr: Math.round((rest + 0.5 * (top - rest)) * 100) / 100 };
+    else if (thr === null) out[g] = { ok: false, reason: 'small' };
+    else out[g] = { ok: true, thr };
   }
   for (const n of NAMES) { state[n].armed = true; state[n].above = 0; }
   return out;

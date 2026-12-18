@@ -36,7 +36,7 @@ scanner.configure({
   }
 });
 
-face.configure(() => ({ active: hasSecond() ? [S.gesture, S.second] : [S.gesture], thr: S.thr, hold: S.hold }));
+face.configure(() => ({ active: hasSecond() ? [S.gesture, S.second] : [S.gesture], thr: S.thr, hold: S.hold, priority: stepMode() ? S.second : null }));
 face.on('status', showCamStatus);
 face.on('frame', showFrame);
 face.on('gesture', routeGesture);
@@ -64,6 +64,9 @@ function switch2() {
   else scanner.back();
 }
 
+const NEXT_DELAY_MS = 250;
+let pendingNext = 0;
+
 function routeGesture(g) {
   const meter = g === S.gesture ? $('m1') : $('m2');
   meter.classList.remove('hit');
@@ -73,6 +76,19 @@ function routeGesture(g) {
   if (yesno.isOpen()) {
     if (g === S.gesture) yesno.primary();
     else yesno.second();
+    return;
+  }
+  if (stepMode()) {
+    // Opening the mouth can lift the brows first: wait briefly before moving,
+    // and if "choose" arrives in that window, drop the move and choose this card.
+    if (g === S.gesture) {
+      clearTimeout(pendingNext);
+      pendingNext = setTimeout(() => { pendingNext = 0; if (!ui.isBusy() && !yesno.isOpen()) switch1(); }, NEXT_DELAY_MS);
+    } else {
+      clearTimeout(pendingNext);
+      pendingNext = 0;
+      switch2();
+    }
     return;
   }
   if (g === S.gesture) switch1();
