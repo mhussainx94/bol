@@ -161,8 +161,25 @@ test('step mode: one option at a time, eyebrows move, mouth chooses, nothing mov
   await expect(page.locator('.si')).toHaveAttribute('data-id', third);
   await page.keyboard.press('Enter');                          // choose it
   await expect(page.locator('#msg .chip')).toHaveCount(1);
+  await expect(page.locator('.si')).toHaveAttribute('data-id', third);  // stays on the chosen card
+  await expect(page.locator('.si')).toHaveClass(/chosen/);              // and flashes
+});
+
+test('step mode: two mouth gestures 500 ms apart choose only once', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#board').focus();
+  await page.keyboard.press('Space');                          // turns on, on the first card
+  await expect(page.locator('.si')).toHaveCount(1);
+  const mouth = (t0) => page.evaluate((t0) => {
+    const s = (mouth) => ({ brows: 0, mouth, blink: 0 });
+    const f = window.bol.face;
+    f.detect(s(0.5), t0); f.detect(s(0.5), t0 + 250); f.detect(s(0), t0 + 300);
+  }, t0);
+  await mouth(100000);
+  await page.waitForTimeout(500);
+  await mouth(100500);
+  await page.waitForTimeout(300);
   await expect(page.locator('#msg .chip')).toHaveCount(1);
-  await expect(page.locator('.si')).toHaveAttribute('data-id', first);  // back to the first card
 });
 
 test('field data: rest noise, mouth lifting brows, and calibration', async ({ page }) => {

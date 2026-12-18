@@ -66,6 +66,8 @@ function switch2() {
 
 const NEXT_DELAY_MS = 250;
 let pendingNext = 0;
+const CHOOSE_GAP_MS = 1200;
+let lastChoose = -Infinity;
 
 function routeGesture(g) {
   const meter = g === S.gesture ? $('m1') : $('m2');
@@ -87,6 +89,10 @@ function routeGesture(g) {
     } else {
       clearTimeout(pendingNext);
       pendingNext = 0;
+      // One mouth-open can register twice; ignore a second choose that comes too soon.
+      const now = performance.now();
+      if (now - lastChoose < CHOOSE_GAP_MS) return;
+      lastChoose = now;
       switch2();
     }
     return;

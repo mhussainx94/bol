@@ -156,3 +156,6 @@ body.alarm::after { content: ""; position: fixed; inset: 0; pointer-events: none
 .c-big { font-size: clamp(28px, 5vw, 40px); font-weight: 700; margin: 8px 0; line-height: 1.15; }
 #calib .ur { font-size: 24px; margin: 0; }
 @media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } }
+
+/* Brief flash on the card just chosen in step mode. */
+.card.chosen { background: var(--ok-tint); border-color: var(--ok); color: var(--ok-deep); }

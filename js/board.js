@@ -124,7 +124,16 @@ export function flat() {
   return [...$('grid').children, ...$('cats').children, ...$('tools').children];
 }
 
-// After choosing a card or tab, go back to the first card; a toolbar button keeps its place.
+// After choosing: a card keeps the highlight (and flashes so the person sees what was picked),
+// a category tab goes to the first card of the new page, a toolbar button keeps its place.
 export function afterFlat(el) {
-  return el.closest('#tools') ? flat().indexOf(el) : 0;
+  if (el.closest('#tools')) return flat().indexOf(el);
+  if (el.closest('#cats')) return 0;
+  // Choosing may re-render the grid (Most used), so find the card again by id.
+  const card = [...$('grid').children].find((c) => c.dataset.id === el.dataset.id) || el;
+  card.classList.remove('chosen');
+  void card.offsetWidth;
+  card.classList.add('chosen');
+  setTimeout(() => card.classList.remove('chosen'), 600);
+  return Math.max(0, flat().indexOf(card));
 }

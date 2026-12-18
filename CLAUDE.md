@@ -7,7 +7,7 @@ Bol is an Urdu communication board for people who cannot speak or use their hand
 ```bash
 npm install
 npm start      # http://localhost:5173
-npm test       # Playwright smoke tests (14)
+npm test       # Playwright smoke tests (15)
 ```
 
 ## Where things live
